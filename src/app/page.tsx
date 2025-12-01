@@ -1,66 +1,202 @@
+"use client";
 import Image from "next/image";
 import styles from "./page.module.css";
+import Link from "next/link";
+import { useContext, useState } from "react";
+import { FormContext } from "./layout";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
+  const { formData, setFormData } = useContext(FormContext);
+  const router = useRouter();
+  const [errors, setErrors] = useState({
+    cardholderName: "",
+    cardNumber: "",
+    expMonth: "",
+    expYear: "",
+    cvc: "",
+  });
+
+  const handleError = () => {
+    const newErrors = {
+      cardholderName: "",
+      cardNumber: "",
+      expMonth: "",
+      expYear: "",
+      cvc: "",
+    };
+
+    let isValid = true;
+    if (!formData.cardholderName.trim()) {
+      isValid = false;
+      newErrors.cardholderName = "Cant be blank";
+    } else if (!/^[A-Za-z\s]+$/.test(formData.cardholderName.trim())) {
+      isValid = false;
+      newErrors.cardholderName = "Wrong format, letters only";
+    }
+
+    if (!formData.cardNumber.trim()) {
+      isValid = false;
+      newErrors.cardNumber = "Cant be blank";
+    } else if (!/\D/.test(formData.cardNumber.trim())) {
+      isValid = false;
+      newErrors.cardNumber = "Wrong format, numbers only";
+    }
+
+    if (!formData.expMonth.trim()) {
+      isValid = false;
+      newErrors.expMonth = "Cant be blank";
+    } else if (isNaN(formData.expMonth.trim())) {
+      isValid = false;
+      newErrors.expMonth = "Wrong format, numbers only";
+    } else if (
+      Number(formData.expMonth) < 0 ||
+      Number(formData.expMonth) > 12
+    ) {
+      isValid = false;
+      newErrors.expMonth = "Invalid month";
+    }
+
+    if (!formData.expYear.trim()) {
+      isValid = false;
+      newErrors.expYear = "Cant be blank";
+    } else if (isNaN(formData.expYear.trim())) {
+      isValid = false;
+      newErrors.expYear = "Wrong format, numbers only";
+    }
+
+    if (!formData.cvc.trim()) {
+      isValid = false;
+      newErrors.cvc = "Cant be blank";
+    } else if (isNaN(formData.cvc.trim())) {
+      isValid = false;
+      newErrors.cvc = "Wrong format, numbers only";
+    }
+
+    setErrors(newErrors);
+    return isValid;
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name } = e.target;
+    let { value } = e.target;
+    if (name === "cardNumber") {
+      const formattedValue = value
+        .replace(/\D/g, "")
+        .replace(/(.{4})/g, "$1 ")
+        .trim();
+      value = formattedValue;
+    }
+    setFormData((prevData: any) => ({
+      ...prevData,
+      [name]: value,
+    }));
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      [name]: "",
+    }));
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!handleError()) return;
+    router.push("/thankYou");
+
+    e.currentTarget.reset(); // HTML reset
+    setFormData({
+      cardholderName: "",
+      cardNumber: "",
+      expMonth: "",
+      expYear: "",
+      cvc: "",
+    });
+  };
+
   return (
     <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+      <form action="" className={styles.form} onSubmit={handleSubmit}>
+        <div className={styles.cardNameContainer}>
+          <label htmlFor="cardholder-name">CARDHOLDER NAME</label>
+          <input
+            type="text"
+            id="cardholder-name"
+            placeholder="e.g. Jane Appleseed"
+            value={formData.cardholderName}
+            name="cardholderName"
+            onChange={handleChange}
+          />
+          {errors.cardholderName && (
+            <span className={styles.error}>{errors.cardholderName}</span>
+          )}
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+        <div className={styles.cardNumContainer}>
+          <label htmlFor="card-number">CARD NUMBER</label>
+          <input
+            type="text"
+            id="card-number"
+            placeholder="e.g. 1234 5678 9123 0000"
+            value={formData.cardNumber}
+            name="cardNumber"
+            maxLength={19}
+            onChange={handleChange}
+          />
+          {errors.cardNumber && (
+            <span className={styles.error}>{errors.cardNumber}</span>
+          )}
+        </div>
+        <div className={styles.cardDetailsContainer}>
+          <section className={styles.expDateContainer}>
+            <label htmlFor="exp-date">EXP. DATE (MM/YY)</label>
+            <div className={styles.expDateInputsContainer}>
+              <div>
+                <input
+                  type="text"
+                  placeholder="MM"
+                  value={formData.expMonth}
+                  name="expMonth"
+                  onChange={handleChange}
+                  maxLength={2}
+                />
+                {errors.expMonth && (
+                  <div className={styles.error} id={styles.exp}>
+                    {errors.expMonth}
+                  </div>
+                )}
+              </div>
+              <div>
+                <input
+                  type="text"
+                  placeholder="YY"
+                  value={formData.expYear}
+                  name="expYear"
+                  onChange={handleChange}
+                  maxLength={2}
+                />
+                {errors.expYear && (
+                  <div className={styles.error} id={styles.exp}>
+                    {errors.expYear}
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+          <section className={styles.cvcContainer}>
+            <label htmlFor="cvc">CVC</label>
+            <input
+              type="text"
+              id="cvc"
+              placeholder="e.g. 123"
+              value={formData.cvc}
+              name="cvc"
+              onChange={handleChange}
+              maxLength={3}
             />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            {errors.cvc && <span className={styles.error}>{errors.cvc}</span>}
+          </section>
         </div>
-      </main>
+        <button className={styles.confirmButton}>Confirm</button>
+        {/* <Link href="/thankYou">Thank You</Link> */}
+      </form>
     </div>
   );
 }

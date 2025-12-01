@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Interactive Card Details Form
 
-## Getting Started
+An interactive credit card form built with Next.js, designed to update a live preview of a credit card in real time as the user types. The form includes full validation, formatting, error handling, and a responsive UI.
 
-First, run the development server:
+🚀 Features
+✔ Real-time Card Preview
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+-- Cardholder name updates live
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+-- Card number formats automatically (0000 0000 0000 0000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Expiry month/year + CVC update instantly
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+✔ Form Validation
 
-## Learn More
+-- Empty field checks
 
-To learn more about Next.js, take a look at the following resources:
+-- Letter-only validation for cardholder name
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+-- Number-only validation for card number, expiry date, and CVC
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+-- Month range validation (01–12)
 
-## Deploy on Vercel
+-- Error messages appear under each input
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+✔ Client-Side Navigation (Next.js)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+-- On successful submission, the user is redirected to a “Thank You” page
+
+-- Form resets after submission
+
+✔ Responsive Layout
+
+-- Mobile-first design
+
+-- Optimized for all screen sizes
+
+🛠️ Technologies Used
+
+-- Next.js 14 (App Router)
+
+-- React Hooks
+
+-- TypeScript
+
+-- CSS Modules
+
+-- Context API (for sharing form state)
+

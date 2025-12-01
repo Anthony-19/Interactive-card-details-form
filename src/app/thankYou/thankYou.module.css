@@ -1,0 +1,26 @@
+.thankYouSection{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 32px;
+}
+.thankYouHeading{
+    font-weight: 500;
+}
+.continueButton{
+        width: 100%;
+    padding: 0.8rem 1rem;
+    font-family: inherit;
+    border: none;
+    background-color: hsl(278, 68%, 11%);
+    border-radius: 0.5rem;
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+.thankYouMessage{
+    color: hsl(212, 12%, 71%);
+}
