@@ -4,6 +4,20 @@ import { Space_Grotesk } from "next/font/google";
 import { useState, createContext } from "react";
 import Image from "next/image";
 import "./globals.css";
+import type { Dispatch, SetStateAction } from "react";
+
+export type FormDataProps = {
+   cardholderName: string,
+    cardNumber: string,
+    expMonth: string,
+    expYear: string,
+    cvc: string,
+}
+
+ export type FormContextType = {
+  formData: FormDataProps
+  setFormData: Dispatch<SetStateAction<FormDataProps>>
+}
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -14,13 +28,13 @@ const spaceGrotesk = Space_Grotesk({
 
 
 metadata;
-export const FormContext = createContext(null as any);
+export const FormContext = createContext<FormContextType | null>(null);
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<FormDataProps>({
     cardholderName: "",
     cardNumber: "",
     expMonth: "",

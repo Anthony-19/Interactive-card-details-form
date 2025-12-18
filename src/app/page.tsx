@@ -1,15 +1,25 @@
 "use client";
-import Image from "next/image";
+// import Image from "next/image";
 import styles from "./page.module.css";
-import Link from "next/link";
+// import Link from "next/link";
 import { useContext, useState } from "react";
 import { FormContext } from "./layout";
 import { useRouter } from "next/navigation";
+import { FormContextType, FormDataProps } from "./layout";
+import type { JSX } from "react";
 
-export default function Home() {
-  const { formData, setFormData } = useContext(FormContext);
+
+export type FormDataErrorProps = {
+   cardholderName?: string,
+    cardNumber?: string,
+    expMonth?: string,
+    expYear?: string,
+    cvc?: string,
+}
+export default function Home(): JSX.Element | null {
+  const context = useContext<FormContextType | null>(FormContext);
   const router = useRouter();
-  const [errors, setErrors] = useState({
+  const [errors, setErrors] = useState<FormDataErrorProps>({
     cardholderName: "",
     cardNumber: "",
     expMonth: "",
@@ -17,8 +27,15 @@ export default function Home() {
     cvc: "",
   });
 
-  const handleError = () => {
-    const newErrors = {
+  if (!context) {
+    return null;
+  }
+
+  const { formData, setFormData } = context;
+ 
+
+  const handleError = (): boolean => {
+    const newErrors: FormDataErrorProps = {
       cardholderName: "",
       cardNumber: "",
       expMonth: "",
@@ -35,6 +52,7 @@ export default function Home() {
       newErrors.cardholderName = "Wrong format, letters only";
     }
 
+    
     if (!formData.cardNumber.trim()) {
       isValid = false;
       newErrors.cardNumber = "Cant be blank";
@@ -43,10 +61,12 @@ export default function Home() {
       newErrors.cardNumber = "Wrong format, numbers only";
     }
 
+    const monthNum: number = Number(formData.expMonth.trim());
+     const yearNum: number = Number(formData.expYear.trim());
     if (!formData.expMonth.trim()) {
       isValid = false;
       newErrors.expMonth = "Cant be blank";
-    } else if (isNaN(formData.expMonth.trim())) {
+    } else if (isNaN(monthNum)) {
       isValid = false;
       newErrors.expMonth = "Wrong format, numbers only";
     } else if (
@@ -60,15 +80,16 @@ export default function Home() {
     if (!formData.expYear.trim()) {
       isValid = false;
       newErrors.expYear = "Cant be blank";
-    } else if (isNaN(formData.expYear.trim())) {
+    } else if (isNaN(yearNum)) {
       isValid = false;
       newErrors.expYear = "Wrong format, numbers only";
     }
 
+     const cvcNum: number = Number(formData.cvc.trim());
     if (!formData.cvc.trim()) {
       isValid = false;
       newErrors.cvc = "Cant be blank";
-    } else if (isNaN(formData.cvc.trim())) {
+    } else if (isNaN(cvcNum)) {
       isValid = false;
       newErrors.cvc = "Wrong format, numbers only";
     }
@@ -77,7 +98,7 @@ export default function Home() {
     return isValid;
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const { name } = e.target;
     let { value } = e.target;
     if (name === "cardNumber") {
@@ -87,17 +108,17 @@ export default function Home() {
         .trim();
       value = formattedValue;
     }
-    setFormData((prevData: any) => ({
+    setFormData((prevData: FormDataProps) => ({
       ...prevData,
-      [name]: value,
+      [name as keyof FormDataProps]: value,
     }));
     setErrors((prevErrors) => ({
       ...prevErrors,
-      [name]: "",
+      [name as keyof FormDataErrorProps]: "",
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
     e.preventDefault();
     if (!handleError()) return;
     router.push("/thankYou");

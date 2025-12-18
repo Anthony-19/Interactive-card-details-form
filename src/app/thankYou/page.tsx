@@ -2,10 +2,11 @@
 import styles from "./thankYou.module.css";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-export default function ThankYou() {
+import type { JSX } from "react";
+export default function ThankYou(): JSX.Element {
   const router = useRouter();
 
-  const handleSubmit = () => {
+  const handleSubmit = ():void => {
     // router.push("/");
     window.location.assign("/"); // to reset the whole app state
   };
